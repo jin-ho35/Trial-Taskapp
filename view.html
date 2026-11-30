@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+  <title>予定開始</title>
+
+  <style>
+  body {
+    font-family: sans-serif;
+    padding: 16px;
+    max-width: 480px;
+    margin: auto;
+    text-align: center;
+  }
+
+  #taskBox {
+    font-size: 22px;
+    margin: 24px 0;
+  }
+
+  .btnRow {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 24px;
+  }
+
+  /* ★ スマホ向けボタン */
+  .btnRow button {
+    width: 140px;
+    height: 48px;      /* スマホ向け */
+    font-size: 18px;
+    border-radius: 8px;
+    border: 1px solid #0078D4;
+    background-color: #f0f0f0;
+    cursor: pointer;
+  }
+
+  .btnRow button:hover {
+    background-color: #e0e0e0;
+  }
+
+  .taskItem{
+  background:#eef6ff;
+  border:1px solid #93c5fd;
+  border-radius:10px;
+  padding:7px;
+  margin:10px 0;
+  font-size:24px;
+  cursor:pointer;
+}
+
+/* 重要な予定 */
+.taskItem.important {
+  background: #F8DADA;
+  border: 1px solid #fca5a5;
+}
+
+/* 達成済みの予定は灰色にする */
+.taskItem.done,
+.taskItem.important.done {
+  background: #bdbdbd;
+  color: #555;
+  border: 1px solid #999;
+}
+
+@media (max-width: 600px) {
+
+  .taskItem{
+    font-size: 25px;
+    padding: 5px 10px;
+  }
+
+}
+
+#progressBox{
+  font-size:20px;
+  font-weight:bold;
+  margin:10px 0 20px 0;
+  color:#3567b7;
+}
+
+.viewButtons {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.viewButtons button {
+  flex: 1;
+  height: 56px;
+  font-size: 20px;
+}
+
+.dateNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.dateNav h2 {
+  margin: 0;
+}
+
+.dateNav button {
+  width: 44px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  font-size: 26px;
+}
+
+.pageTitleNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pageTitleNav button {
+  width: 35px;
+  height: 35px;
+  font-size: 24px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+</style>
+
+
+</head>
+<body>
+
+  <div class="pageTitleNav">
+  <h1>予定開始</h1>
+  <button type="button" onclick="goToChecklist()">›</button>
+</div>
+
+<div class="trialCountdown" id="trialCountdown"></div>
+
+ <div class="dateNav">
+  <button type="button" onclick="changeDate(-1)">‹</button>
+  <h2 id="viewDate"></h2>
+  <button type="button" onclick="changeDate(1)">›</button>
+</div>
+
+<div id="progressBox"></div>
+
+<div id="taskList"></div>
+
+<div class="viewButtons">
+  <button onclick="goToInput()">予定追加</button>
+  <button onclick="goToCalendar()">カレンダー</button>
+</div>
+
+
+  <script src="trial.js"></script>
+
+<script>
+    // 選択された日付
+    const selectedDate = localStorage.getItem("selectedDate");
+    document.getElementById("viewDate").textContent = selectedDate;
+
+    // 日付ごとの予定
+    const allTasks = JSON.parse(localStorage.getItem("allTasks")) || {};
+
+    // ★ この日付の予定だけを使う（ここが重要）
+    
+    const allDayTasks = allTasks[selectedDate] || [];
+
+    const tasks = allDayTasks.filter(task => task.time);
+
+    function goToInput() {
+      window.location.href = "index.html";
+    }
+
+    function goToCalendar() {
+      window.location.href = "calendar.html";
+    }
+
+    function goToChecklist() {
+      window.location.href = "checklist.html";
+    }
+
+// 今日の予定を表示
+const taskList = document.getElementById("taskList");
+
+function updateProgress() {
+  const doneCount = tasks.filter(task => task.done === true).length;
+
+  document.getElementById("progressBox").textContent =
+    `達成率 ${doneCount} / ${tasks.length}`;
+}
+
+tasks.forEach((task, index) => {
+
+  const card = document.createElement("div");
+
+const isImportant =
+  task.important === true || task.importance === "high";
+
+card.className = isImportant
+  ? "taskItem important"
+  : "taskItem";
+
+  // 保存済みの達成状態を反映
+if (task.done === true) {
+  card.classList.add("done");
+}
+
+ card.textContent = task.time
+  ? `${task.time} - ${task.name}`
+  : task.name;
+
+  card.onclick = () => {
+
+  task.done = !task.done;
+
+  card.classList.toggle("done", task.done);
+
+  localStorage.setItem(
+    "allTasks",
+    JSON.stringify(allTasks)
+  );
+
+  updateProgress();
+};
+
+  taskList.appendChild(card);
+  updateProgress();
+});
+
+function changeDate(offset) {
+  const current = localStorage.getItem("selectedDate");
+  if (!current) return;
+
+  const [year, month, day] = current.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  date.setDate(date.getDate() + offset);
+
+  const newDate = [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
+
+  localStorage.setItem("selectedDate", newDate);
+  location.reload();
+}
+  </script>
+
+</body>
+</html>

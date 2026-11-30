@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>タスク一覧</title>
+
+<style>
+  body {
+    font-family: sans-serif;
+    padding: 16px;
+    max-width: 480px;
+    margin: auto;
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: 10px;
+  }
+
+  #taskGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+  .taskCard {
+    background: #fff9d6;                      /* ★ 初期は薄い黄色 */
+    border: 2px solid #f0e4a0;
+    border-radius: 10px;
+    padding: 7px;
+    min-height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .taskCard.done {
+    background: #dcdcdc;                      /* ★ 達成後は灰色 */
+    color: #666;
+    border-color: #bbb;
+  }
+
+  /* 重要なタスク */
+.taskCard.important:not(.done) {
+  background: #F8DADA;
+  border-color: #fca5a5;
+}
+
+  /* スマホ向け */
+  @media (max-width: 600px) {
+    .taskCard {
+      min-height: 30px;
+      font-size: 20px;
+    }
+  }
+
+  button {
+    margin-top: 20px;
+    width: 100%;
+    height: 45px;
+    font-size: 20px;
+    border-radius: 8px;
+    border: 1px solid #0078D4;
+    background-color: #f0f0f0;
+    cursor: pointer;
+  }
+
+  .dateNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.dateNav h2 {
+  margin: 0;
+}
+
+.dateNav button {
+  width: 44px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  font-size: 26px;
+}
+
+.viewButtons {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.viewButtons button {
+  flex: 1;
+  height: 56px;
+  font-size: 20px;
+}
+
+.pageTitleNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pageTitleNav button {
+  width: 35px;
+  height: 35px;
+  font-size: 24px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="pageTitleNav">
+  <button type="button" onclick="goToView()">‹</button>
+  <h1>タスク一覧</h1>
+</div>
+
+<div class="trialCountdown" id="trialCountdown"></div>
+
+<div class="dateNav">
+  <button type="button" onclick="changeDate(-1)">‹</button>
+  <h2 id="viewDate"></h2>
+  <button type="button" onclick="changeDate(1)">›</button>
+</div>
+
+<div id="taskGrid"></div>
+
+<div class="viewButtons">
+  <button onclick="goToInput()">予定追加</button>
+  <button onclick="goToCalendar()">カレンダー</button>
+</div>
+
+<script src="trial.js"></script>
+
+<script>
+  // 今日の日付
+  const selectedDate = localStorage.getItem("selectedDate");
+  document.getElementById("viewDate").textContent = selectedDate;
+
+  // 全タスク
+  const allTasks = JSON.parse(localStorage.getItem("allTasks")) || {};
+  const tasks = allTasks[selectedDate] || [];
+
+  const grid = document.getElementById("taskGrid");
+
+  // タスクをグリッドに表示
+ // ★ 時刻なしタスクだけ抽出
+const noTimeTasks = tasks.filter(t => !t.time);
+
+// グリッドに表示
+noTimeTasks.forEach((t, index) => {
+  const card = document.createElement("div");
+
+  const isImportant =
+    t.important === true || t.importance === "high";
+
+  card.className = isImportant
+    ? "taskCard important"
+    : "taskCard";
+
+  // 保存済みの達成状態を反映
+if (t.done === true) {
+  card.classList.add("done");
+}
+
+  card.textContent = t.name;
+
+  // タップで達成状態を切り替え
+card.onclick = () => {
+
+  t.done = !t.done;
+
+  card.classList.toggle("done", t.done);
+
+  localStorage.setItem(
+    "allTasks",
+    JSON.stringify(allTasks)
+  );
+};
+
+  grid.appendChild(card);
+});
+
+function goToInput() {
+  window.location.href = "index.html";
+}
+
+function goToCalendar() {
+  window.location.href = "calendar.html";
+}
+
+function goToView() {
+  window.location.href = "view.html";
+}
+
+function changeDate(offset) {
+  const current = localStorage.getItem("selectedDate");
+  if (!current) return;
+
+  const [year, month, day] = current.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  date.setDate(date.getDate() + offset);
+
+  const newDate = [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
+
+  localStorage.setItem("selectedDate", newDate);
+  location.reload();
+}
+</script>
+
+</body>
+</html>
