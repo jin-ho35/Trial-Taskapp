@@ -1,11 +1,11 @@
 // ==========================================
 // 予定管理アプリ お試し版
-// 30日間の利用期限を管理します。
+// 60日間の利用期限を管理します。
 // 予定データ(allTasks / pastTasks)とは分離して管理します。
 // ==========================================
 
 const TRIAL_START_KEY = "trialStartDate";
-const TRIAL_DAYS = 30;
+const TRIAL_DAYS = 60;
 
 // 初回起動時に利用開始日を保存
 function initializeTrial() {
@@ -19,7 +19,7 @@ function initializeTrial() {
   return new Date(startDate);
 }
 
-// 30日経過したか確認
+// 60日経過したか確認
 function isTrialExpired() {
   const startDate = initializeTrial();
   const now = new Date();
@@ -67,11 +67,11 @@ function applyTrialLock() {
       <h1 style="font-size:28px;">お試し期間が終了しました</h1>
 
       <p style="font-size:18px; line-height:1.8; margin-top:30px;">
-        このお試し版は30日間ご利用いただけます。
+        このお試し版は60日間ご利用いただけます。
       </p>
 
       <p style="font-size:16px; line-height:1.8;">
-        利用期間：開始日から30日間<br>
+        利用期間：開始日から60日間<br>
         終了日：${year}年${month}月${day}日
       </p>
 
